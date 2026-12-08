@@ -1,0 +1,24 @@
+{
+  "name": "Virtual Tour Bendung Lengkong Baru",
+  "short_name": "Tour Lengkong",
+  "description": "Virtual tour 3D interaktif Bendung Lengkong Baru di Sungai Brantas, Mojokerto, dan kantor Sub Divisi Pengelolaan Air WS Brantas 3 Perum Jasa Tirta I.",
+  "lang": "id",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#bfe1f6",
+  "theme_color": "#1840b8",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
