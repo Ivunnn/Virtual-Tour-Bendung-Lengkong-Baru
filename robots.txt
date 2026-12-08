@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://DOMAIN-ANDA.vercel.app/sitemap.xml
+Sitemap: https://virtual-tour-bendung-lengkong-baru.vercel.app//sitemap.xml
