@@ -518,6 +518,64 @@
                 padding: 2px 5px
             }
         }
+
+        /* pesan jika Three.js atau WebGL gagal */
+        #fallback {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+            background: #bfe1f6
+        }
+
+        #fallback[hidden],
+        body.failed .card,
+        body.failed .note,
+        body.failed .dock,
+        body.failed .compass,
+        body.failed .ui-btn,
+        body.failed #labels {
+            display: none !important
+        }
+
+        #fallback img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .fb-box {
+            position: relative;
+            max-width: 440px;
+            padding: 16px 18px;
+            border-radius: 14px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            text-align: center
+        }
+
+        .fb-box h2 {
+            margin: 0;
+            font-size: 1.05rem;
+            color: var(--accent)
+        }
+
+        .fb-box p {
+            margin: 8px 0 14px;
+            font-size: .85rem;
+            line-height: 1.45
+        }
+
+        .fb-box button {
+            min-height: 44px;
+            padding: 8px 18px
+        }
     </style>
 </head>
 
@@ -526,6 +584,15 @@
         aria-label="Model 3D interaktif Bendung Lengkong Baru dan kantor Perum Jasa Tirta I Mojokerto. Seret untuk memutar.">
     </div>
     <div id="labels"></div>
+    <div id="fallback" role="alert" hidden>
+        <img src="og-image.jpg" loading="lazy"
+            alt="Tampilan 3D kantor Perum Jasa Tirta I Mojokerto, jalan, dan Bendung Lengkong Baru di Sungai Brantas">
+        <div class="fb-box">
+            <h2>Virtual tour 3D tidak dapat dimuat</h2>
+            <p id="fbMsg"></p>
+            <button type="button" onclick="location.reload()">Coba lagi</button>
+        </div>
+    </div>
     <section class="sr-only" aria-label="Tentang virtual tour">
         <h2>Virtual Tour 3D Bendung Lengkong Baru dan Kantor Perum Jasa Tirta I Mojokerto</h2>
         <p>Halaman ini menyajikan model 3D interaktif kawasan Bendung Lengkong Baru di Sungai Brantas, Kota Mojokerto,
@@ -595,15 +662,27 @@
             </section>
         </div>
     </nav>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"
+        integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"
+        integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf"
+        crossorigin="anonymous"></script>
     <script>
+        function fail(msg, err) {
+            document.getElementById('fbMsg').textContent = msg;
+            document.getElementById('fallback').hidden = false;
+            document.body.classList.add('failed');
+            throw err || new Error(msg);
+        }
+        if (!window.THREE || !THREE.OrbitControls) fail('Komponen 3D gagal diunduh. Periksa koneksi internet Anda, lalu coba lagi.');
         const T = THREE, app = document.getElementById('app');
         const dark = false;
         const sky = dark ? 0x16253a : 0xbfe1f6;
         const scene = new T.Scene(); scene.background = new T.Color(sky); scene.fog = new T.Fog(sky, 100, 240);
         const cam = new T.PerspectiveCamera(45, 1, .1, 900); cam.position.set(-48, 26, 22);
-        const ren = new T.WebGLRenderer({ antialias: true }); ren.setPixelRatio(Math.min(devicePixelRatio, 2));
+        let ren; try { ren = new T.WebGLRenderer({ antialias: true }) } catch (e) { fail('Peramban atau perangkat ini tidak dapat menampilkan grafis 3D (WebGL). Coba perbarui peramban, aktifkan akselerasi perangkat keras, atau buka di perangkat lain.', e) }
+        ren.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer:coarse)').matches ? 1.5 : 2));
         ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; app.appendChild(ren.domElement);
         const ctl = new T.OrbitControls(cam, ren.domElement); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * .49; ctl.minDistance = 6; ctl.maxDistance = 130; ctl.target.set(0, 3, -8); ctl.autoRotateSpeed = .8;
         const hemi = new T.HemisphereLight(0xffffff, 0x6a8a4a, 1.05); scene.add(hemi);
@@ -613,7 +692,7 @@
         let host = scene; const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .9 }, o || {}));
         const m = { white: M(0xffffff, { emissive: 0x34383d }), blue: M(0x1a3fb0), terra: M(0xb5694a), orange: M(0xc9743f), roof: M(0x2f3235), road: M(0x7b7e83), cream: M(0xe9e2b8), grass: M(0x6aa840), conc: M(0x9aa0a5), yellow: M(0xe0c030), tank: M(0xd9b64a), bluer: M(0x2a56c8) };
         const lampM = M(0xf5f0c0, { emissive: 0x000000 }), nightLights = [];
-        function addPL(x, y, z, d) { const pl = new T.PointLight(0xffe2a8, 0, d); pl.position.set(x, y, z); scene.add(pl); nightLights.push(pl) }
+        function addPL(x, y, z, d) { const pl = new T.PointLight(0xffe2a8, 0, d); pl.position.set(x, y, z); pl.visible = false; scene.add(pl); nightLights.push(pl) }
         function box(w, h, d, mt, x, y, z) { const o = new T.Mesh(new T.BoxGeometry(w, h, d), mt); o.position.set(x, y + h / 2, z); o.castShadow = o.receiveShadow = true; host.add(o); return o }
         function cyl(r, h, mt, x, y, z, s) { const o = new T.Mesh(new T.CylinderGeometry(r, r, h, s || 20), mt); o.position.set(x, y + h / 2, z); o.castShadow = o.receiveShadow = true; host.add(o); return o }
         function canvasTex(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.anisotropy = 4; return t }
@@ -937,7 +1016,7 @@
         });
         const dirS = new T.Mesh(new T.PlaneGeometry(7.2, 1.8), new T.MeshBasicMaterial({ map: dirT })); dirS.rotation.y = Math.PI; dirS.position.set(WX, 4.1, 118.7); scene.add(dirS);   // menghadap selatan (terbaca dari jembatan)
         box(7.4, 1.9, .1, M(0x333b40), WX, 3.15, 118.76);[-3.2, 3.2].forEach(dx => cyl(.08, 3.2, m.conc, WX + dx, 0, 118.8, 8));
-        // ===== lalu lintas: kendaraan & pejalan kaki; di pertigaan jembatan bisa belok kiri atau kanan =====
+        // ===== lalu lintas: mobil & motor; di pertigaan jembatan bisa belok kiri atau kanan =====
         bikes.splice(0).forEach(b => scene.remove(b));
         const NB = WX + 1.75, SB = WX - 1.75, ZE = 13.75, ZW = 10.25, ZNE = 115.75, ZNW = 112.25;    // lajur utara/selatan jembatan; lajur timur/barat jalan raya (lajur kiri)
         function mkPath(pts, r) {
@@ -963,31 +1042,29 @@
             NE: [mkPath([[136, ZNE], [-130, ZNE]], 0), mkPath([[136, ZNE], [SB, ZNE], [SB, ZE], [-130, ZE]], 4), mkPath([[136, ZNE], [SB, ZNE], [SB, ZW], [130, ZW]], 5)],   // jalan utara arah timur: lurus atau turun jembatan
             NW: [mkPath([[-130, ZNW], [136, ZNW]], 0), mkPath([[-130, ZNW], [SB, ZNW], [SB, ZE], [-130, ZE]], 5), mkPath([[-130, ZNW], [SB, ZNW], [SB, ZW], [130, ZW]], 4)]    // jalan utara arah barat (menuju Mlirip): lurus atau turun jembatan
         };
-        const PP = {
-            A: [mkPath([[-10, 18.65], [-112, 18.65]], 0), mkPath([[-10, 18.65], [-50, 18.65], [-50, 56], [-53.2, 56], [-53.2, 18.65], [-112, 18.65]], 1.2)],
-            B: [mkPath([[-112, 18.35], [-10, 18.35]], 0), mkPath([[-112, 18.35], [-50, 18.35], [-50, 56], [-53.2, 56], [-53.2, 18.35], [-10, 18.35]], 1.2)]
-        };
         const mc = {}, cm = c => mc[c] || (mc[c] = M(c)), pick = a => a[(rnd2() * a.length) | 0];
         const dkM = M(0x1b1d20), rimM = M(0xb8bcc0), glowM = new T.MeshBasicMaterial({ color: 0xfff3c0 }), redM = new T.MeshBasicMaterial({ color: 0xff2a2a }), glsM = M(0x20303c, { roughness: .2, metalness: .2 });
         const carCols = [0xf2f2f2, 0x1c1f24, 0xb9bec4, 0xb02a2a, 0x2a4a7a, 0x4b5057, 0x7a2b2b, 0xe8dcc0], bikeCols = [0xc02a2a, 0x2a4ac8, 0x222a33, 0xe0a020, 0x2a7a4a, 0xe8e8e8], helmCols = [0xf0f0f0, 0xc02a2a, 0x2a4ac8, 0x1c1f24, 0xe0a020];
-        const shirts = [0x2a4a7a, 0xb02a2a, 0x3a7a4a, 0xe8e8e8, 0xe0a020, 0x6a4a8a, 0x1c1f24, 0xd8794a], pantsC = [0x1c2430, 0x2b2f35, 0x4a4036, 0x203a5a], skins = [0xf1c9a5, 0xd9a47c, 0xb97f58, 0x8a5a3a], hairs = [0x151210, 0x2a1c14, 0x3a2a1a], hijabs = [0xc02a6a, 0x2a7a8a, 0xe8e8e8, 0x6a4a8a, 0x2a4a7a];
+        const shirts = [0x2a4a7a, 0xb02a2a, 0x3a7a4a, 0xe8e8e8, 0xe0a020, 0x6a4a8a, 0x1c1f24, 0xd8794a], pantsC = [0x1c2430, 0x2b2f35, 0x4a4036, 0x203a5a], skins = [0xf1c9a5, 0xd9a47c, 0xb97f58, 0x8a5a3a], hairs = [0x151210, 0x2a1c14, 0x3a2a1a];
         const tireG = new T.CylinderGeometry(.3, .3, .1, 14), rimG = new T.CylinderGeometry(.17, .17, .12, 10), ctG = new T.CylinderGeometry(.33, .33, .22, 14), crG = new T.CylinderGeometry(.2, .2, .24, 8);
-        const mk = (g, w, hh, d, mt, x, y, z, rz) => { const o = new T.Mesh(new T.BoxGeometry(w, hh, d), mt); o.position.set(x, y, z); if (rz) o.rotation.z = rz; o.castShadow = true; g.add(o); return o };
+        // geometry kendaraan & pengendara dipakai ulang: kalau dibuat baru tiap spawn, memori GPU naik terus
+        const gc = {}, shared = (k, make) => gc[k] || (gc[k] = make());
+        const gBox = (...a) => shared("b" + a, () => new T.BoxGeometry(...a)), gCyl = (...a) => shared("c" + a, () => new T.CylinderGeometry(...a)), gSph = (...a) => shared("s" + a, () => new T.SphereGeometry(...a));
+        const mk = (g, w, hh, d, mt, x, y, z, rz) => { const o = new T.Mesh(gBox(w, hh, d), mt); o.position.set(x, y, z); if (rz) o.rotation.z = rz; o.castShadow = true; g.add(o); return o };
         function wheel(g, x, y, z, tg, rg, wl) { const hd = new T.Group(); hd.position.set(x, y, z); const t = new T.Mesh(tg, dkM), r = new T.Mesh(rg, rimM); t.rotation.x = r.rotation.x = Math.PI / 2; t.castShadow = true; hd.add(t, r); g.add(hd); wl.push(hd) }
         function mkPerson(o) {
             const g = new T.Group(), L = [], A = [];
-            const seg = (r1, r2, len, c) => { const q = new T.Mesh(new T.CylinderGeometry(r1, r2, len, 6), cm(c)); q.position.y = -len / 2; q.castShadow = true; return q };
+            const seg = (r1, r2, len, c) => { const q = new T.Mesh(gCyl(r1, r2, len, 6), cm(c)); q.position.y = -len / 2; q.castShadow = true; return q };
             [-.1, .1].forEach(z => {
                 const th = new T.Group(); th.position.set(0, .86, z); th.add(seg(.075, .06, .43, o.pants));
                 const sh = new T.Group(); sh.position.y = -.43; sh.add(seg(.06, .05, .43, o.pants));
-                const ft = new T.Mesh(new T.BoxGeometry(.26, .07, .11), dkM); ft.position.set(.06, -.45, 0); sh.add(ft); th.add(sh); g.add(th); L.push([th, sh])
+                const ft = new T.Mesh(gBox(.26, .07, .11), dkM); ft.position.set(.06, -.45, 0); sh.add(ft); th.add(sh); g.add(th); L.push([th, sh])
             });
-            const tr = new T.Mesh(new T.CylinderGeometry(.19, .16, .56, 8), cm(o.shirt)); tr.scale.x = .62; tr.position.y = 1.16; tr.castShadow = true; g.add(tr);
-            [-.25, .25].forEach(z => { const ar = new T.Group(); ar.position.set(0, 1.4, z); ar.add(seg(.05, .04, .6, o.shirt)); const hd = new T.Mesh(new T.SphereGeometry(.05, 6, 5), cm(o.skin)); hd.position.y = -.62; ar.add(hd); g.add(ar); A.push(ar) });
-            const hd = new T.Mesh(new T.SphereGeometry(.12, 10, 8), cm(o.skin)); hd.position.y = 1.6; hd.castShadow = true; g.add(hd);
-            if (o.helmet) { const hm = new T.Mesh(new T.SphereGeometry(.15, 10, 8), cm(o.helmet)); hm.position.set(-.01, 1.63, 0); hm.scale.y = .9; g.add(hm); const vz = new T.Mesh(new T.BoxGeometry(.05, .07, .2), dkM); vz.position.set(.12, 1.6, 0); g.add(vz) }
-            else if (o.hijab) { const hj = new T.Mesh(new T.SphereGeometry(.145, 10, 8), cm(o.hijab)); hj.position.set(-.01, 1.61, 0); g.add(hj); const dr = new T.Mesh(new T.CylinderGeometry(.13, .2, .2, 8), cm(o.hijab)); dr.position.y = 1.42; dr.scale.x = .7; g.add(dr) }
-            else { const hr = new T.Mesh(new T.SphereGeometry(.13, 10, 8, 0, Math.PI * 2, 0, Math.PI * .55), cm(o.hair)); hr.position.set(-.015, 1.62, 0); g.add(hr) }
+            const tr = new T.Mesh(gCyl(.19, .16, .56, 8), cm(o.shirt)); tr.scale.x = .62; tr.position.y = 1.16; tr.castShadow = true; g.add(tr);
+            [-.25, .25].forEach(z => { const ar = new T.Group(); ar.position.set(0, 1.4, z); ar.add(seg(.05, .04, .6, o.shirt)); const hd = new T.Mesh(gSph(.05, 6, 5), cm(o.skin)); hd.position.y = -.62; ar.add(hd); g.add(ar); A.push(ar) });
+            const hd = new T.Mesh(gSph(.12, 10, 8), cm(o.skin)); hd.position.y = 1.6; hd.castShadow = true; g.add(hd);
+            if (o.helmet) { const hm = new T.Mesh(gSph(.15, 10, 8), cm(o.helmet)); hm.position.set(-.01, 1.63, 0); hm.scale.y = .9; g.add(hm); const vz = new T.Mesh(gBox(.05, .07, .2), dkM); vz.position.set(.12, 1.6, 0); g.add(vz) }
+            else { const hr = new T.Mesh(gSph(.13, 10, 8, 0, Math.PI * 2, 0, Math.PI * .55), cm(o.hair)); hr.position.set(-.015, 1.62, 0); g.add(hr) }
             g.userData.L = L; g.userData.A = A; return g
         }
         function mkScooter(col) {   // skuter matic ala Indonesia
@@ -1006,7 +1083,7 @@
             [.62, -.62].forEach(z => { mk(g, .05, .14, .3, glowM, 2.13, .6, z); mk(g, .05, .12, .3, redM, -2.12, .72, z) });
             g.userData.wl = wl; g.userData.r = .33; return g
         }
-        const veh = [], peds = [], tV = { E: 1.5, W: 2.5, NE: 3.5, NW: 4.5 }, tP = {};
+        const veh = [], tV = { E: 1.5, W: 2.5, NE: 3.5, NW: 4.5 };
         function spawnVeh(k, s0) {
             const P = pick(VP[k]); if (s0 > P.len - 5) return; let m;
             if (rnd2() < .6) {
@@ -1014,11 +1091,6 @@
                 r.userData.L.forEach(l => { l[0].rotation.z = 1.2; l[1].rotation.z = -1.05 }); r.userData.A.forEach(a => a.rotation.z = 1.1); r.position.set(-.3, -.03, 0); m.add(r)
             } else m = mkCar(pick(carCols));
             m.position.y = .06; scene.add(m); veh.push({ m, P, s: s0 })
-        }
-        function spawnPed(k, s0) {
-            const P = pick(PP[k]); if (s0 > P.len - 5) return;
-            const m = mkPerson({ shirt: pick(shirts), pants: pick(pantsC), skin: pick(skins), hair: pick(hairs), hijab: rnd2() < .3 ? pick(hijabs) : 0 });
-            scene.add(m); peds.push({ m, P, s: s0, v: 1.15 + rnd2() * .5, ph: rnd2() * 6 })
         }
         ['E', 'W', 'NE', 'NW'].forEach(k => [14, 46, 80, 118, 160, 205].forEach(s => spawnVeh(k, s + rnd2() * 8)));
 
@@ -1110,14 +1182,6 @@
             for (let i = veh.length - 1; i >= 0; i--) {
                 const a = veh[i]; a.s += 7 * dt; if (a.s >= a.P.len) { scene.remove(a.m); veh.splice(i, 1); continue }
                 samp(a.P, a.s); a.m.position.set(tmpS.x, .06, tmpS.z); a.m.rotation.y = tmpS.h; const U = a.m.userData; U.wl.forEach(w => w.rotation.z -= 7 * dt / U.r)
-            }
-            for (const k in tP) { tP[k] -= dt; if (tP[k] <= 0) { spawnPed(k, 0); tP[k] = 7 + rnd2() * 7 } }
-            for (let i = peds.length - 1; i >= 0; i--) {
-                const a = peds[i]; a.s += a.v * dt; if (a.s >= a.P.len) { scene.remove(a.m); peds.splice(i, 1); continue }
-                samp(a.P, a.s); a.m.position.set(tmpS.x, .05, tmpS.z); a.m.rotation.y = tmpS.h;
-                const ph = a.s * 4.4 + a.ph, sw = Math.sin(ph) * .55, U = a.m.userData;
-                U.L[0][0].rotation.z = sw; U.L[1][0].rotation.z = -sw; U.L[0][1].rotation.z = -Math.max(0, Math.cos(ph)) * .5; U.L[1][1].rotation.z = -Math.max(0, -Math.cos(ph)) * .5;
-                U.A[0].rotation.z = -sw * .8; U.A[1].rotation.z = sw * .8
             }
             foams.forEach(f => f[0].offset.x += f[1] * dt);
             bub.forEach((b, i) => {
@@ -1235,7 +1299,7 @@
         let showL = true;
         document.getElementById('lab').onclick = e => { showL = !showL; e.target.classList.toggle('on', showL); lb.style.display = showL ? '' : 'none' };
         document.getElementById('rot').onclick = e => { ctl.autoRotate = !ctl.autoRotate; e.target.classList.toggle('on', ctl.autoRotate) };
-        const V = [[[-48, 26, 22], [0, 3, -8]], [[-44, 10, -8], [0, 3, -9]], [[0, 95, .5], [-8, 0, -8]], [[-10, 9, 38], [0, 3, -6]], [[-14.5, 1.7, -29], [-8, 2.6, -12]], [[-100, 26, 58], [-57, 1, 56]], [[-95, 62, 42], [-135, 0, -16]], [[165, 9, 92], [152, 3.5, 125]]]; let goal = null;
+        const V = [[[-48, 26, 22], [0, 3, -8]], [[-44, 10, -8], [0, 3, -9]], [[0, 95, .5], [-8, 0, -8]], [[-10, 9, 38], [0, 3, -6]], [[-14.5, 3.2, -29], [-8, 2.6, -12]], [[-100, 26, 58], [-57, 1, 56]], [[-95, 62, 42], [-135, 0, -16]], [[165, 9, 92], [152, 3.5, 125]]]; let goal = null;
         document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = V[b.dataset.v]; goal = { p: new T.Vector3(...v[0]), t: new T.Vector3(...v[1]) } });
         ctl.addEventListener('start', () => goal = null);
         ctl.screenSpacePanning = false; ctl.listenToKeyEvents(window); ctl.keyPanSpeed = 14;
@@ -1246,7 +1310,7 @@
             goal = { p: CEN[i].clone().add(off), t: CEN[i].clone() };
             cB.classList.toggle('on', i === 0); cC.classList.toggle('on', i === 1); cD.classList.toggle('on', i === 2)
         }
-        cB.onclick = () => centerOn(0); cC.onclick = () => centerOn(1);
+        cB.onclick = () => centerOn(0); cC.onclick = () => centerOn(1); cD.onclick = () => centerOn(2);
         pB.onclick = () => { const on = !pB.classList.contains('on'); pB.classList.toggle('on', on); ctl.mouseButtons.LEFT = on ? T.MOUSE.PAN : T.MOUSE.ROTATE; ctl.mouseButtons.RIGHT = on ? T.MOUSE.ROTATE : T.MOUSE.PAN; ctl.touches.ONE = on ? T.TOUCH.PAN : T.TOUCH.ROTATE; ctl.domElement.style.cursor = on ? 'move' : '' };
         document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { cB.classList.remove('on'); cC.classList.remove('on'); cD.classList.remove('on') }));
         const ctgt = new T.Vector3();
@@ -1259,7 +1323,7 @@
             sun.color.set(on ? 0x8fa8e0 : 0xfff2dc); sun.intensity = on ? .3 : 1.15;
             m.white.emissive.set(on ? 0x0c0e12 : 0x34383d); cream.emissive.set(on ? 0x0a0a08 : 0x2b2a22);
             [glass, wGlass, boothGlow, lobbyGlow, messGlow, mlGlow].forEach(g => g.emissive.set(on ? 0xffd488 : 0x000000)); faceM.emissive.set(on ? 0xffffff : 0x000000); lampM.emissive.set(on ? 0xffe9a8 : 0x000000);
-            nightLights.forEach(l => l.intensity = on ? 1.4 : 0);
+            nightLights.forEach(l => { l.visible = on; l.intensity = on ? 1.4 : 0 });
             scene.traverse(o => { if (o.material && o.material.isMeshBasicMaterial && o.material.map && !o.material.userData.keep) o.material.color.setScalar(on ? .4 : 1) });
             stars.visible = moon.visible = on; nightFX.forEach(o => o.visible = on);
             document.documentElement.dataset.theme = on ? 'dark' : 'light'
@@ -1303,6 +1367,43 @@
         });
         function rs() { const w = app.clientWidth, h = app.clientHeight; ren.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix() }
         new ResizeObserver(rs).observe(app); rs();
+        // ===== performa: gabungkan mesh statis per material & per petak 100 m agar draw call jauh berkurang =====
+        // Objek yang bergerak harus dikecualikan di sini. Material yang diubah setNight() tidak boleh disatukan dengan material lain.
+        (function mergeStatic() {
+            const moving = new Set([moon, ...hy]); veh.forEach(v => v.m.traverse(o => moving.add(o)));
+            const keep = new Set([m.white, cream, glass, wGlass, boothGlow, lobbyGlow, messGlow, mlGlow, faceM, lampM]), same = {}, groups = {};
+            const canon = mt => {
+                if (!mt.isMeshStandardMaterial || mt.map || mt.emissiveMap || keep.has(mt)) return mt;
+                const k = [mt.color.getHex(), mt.emissive.getHex(), mt.roughness, mt.metalness, mt.flatShading, mt.side].join();
+                return same[k] || (same[k] = mt)
+            };
+            scene.updateMatrixWorld(true);
+            const c = new T.Vector3();
+            scene.traverse(o => {
+                if (!o.isMesh || o.isInstancedMesh || !o.visible || moving.has(o) || Array.isArray(o.material) || o.material.transparent) return;
+                const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+                c.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
+                const mt = canon(o.material), k = [mt.uuid, o.castShadow, o.receiveShadow, Math.floor(c.x / 100), Math.floor(c.z / 100)].join();
+                (groups[k] || (groups[k] = { mt, list: [] })).list.push(o)
+            });
+            for (const k in groups) {
+                const { mt, list } = groups[k]; if (list.length < 2) { list[0].material = mt; continue }
+                let nv = 0, ni = 0;
+                list.forEach(o => { const g = o.geometry, n = g.attributes.position.count; nv += n; ni += g.index ? g.index.count : n });
+                const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = new Uint32Array(ni);
+                let v0 = 0, i0 = 0;
+                list.forEach(o => {
+                    const g = o.geometry.clone().applyMatrix4(o.matrixWorld), n = g.attributes.position.count, ix = g.index ? g.index.array : null, cnt = ix ? ix.length : n;
+                    pos.set(g.attributes.position.array, v0 * 3); nor.set(g.attributes.normal.array, v0 * 3); if (g.attributes.uv) uv.set(g.attributes.uv.array, v0 * 2);
+                    const flip = o.matrixWorld.determinant() < 0;
+                    for (let i = 0; i < cnt; i++) { const j = flip ? i - i % 3 + [0, 2, 1][i % 3] : i; idx[i0 + i] = v0 + (ix ? ix[j] : j) }
+                    v0 += n; i0 += cnt; o.parent.remove(o)
+                });
+                const g = new T.BufferGeometry();
+                g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(new T.BufferAttribute(idx, 1));
+                const merged = new T.Mesh(g, mt); merged.castShadow = list[0].castShadow; merged.receiveShadow = list[0].receiveShadow; scene.add(merged)
+            }
+        })();
         const clk = new T.Clock(), v3 = new T.Vector3(), dial = document.getElementById('dial');
         (function loop() {
             requestAnimationFrame(loop); const dt = clk.getDelta(), tm = clk.elapsedTime;
@@ -1310,7 +1411,7 @@
             bikes.forEach(b => { b.position.x += b.userData.sp * dt; if (b.position.x > 75) b.position.x = -75; if (b.position.x < -75) b.position.x = 75 });
             updateExtra(dt, tm);
             hy.forEach((o, i) => o.position.y = -1.4 + Math.sin(tm * .8 + i) * .03);
-            ctl.update(); clampT(); cam.getWorldDirection(v3); dial.setAttribute('transform', 'rotate(' + (Math.atan2(v3.x, v3.z) * 180 / Math.PI) + ')'); ren.render(scene, cam);
+            const ar = ctl.autoRotate; if (goal) ctl.autoRotate = false; ctl.update(); ctl.autoRotate = ar; clampT(); cam.getWorldDirection(v3); dial.setAttribute('transform', 'rotate(' + (Math.atan2(v3.x, v3.z) * 180 / Math.PI) + ')'); ren.render(scene, cam);
             if (showL) { const w = app.clientWidth, h = app.clientHeight; L.forEach((l, i) => { v3.set(l[1], l[2], l[3]).project(cam); const d = lb.children[i]; d.style.display = v3.z > 1 ? 'none' : ''; d.style.left = (v3.x * .5 + .5) * w + 'px'; d.style.top = (-v3.y * .5 + .5) * h + 'px' }) }
         })();
     </script>
