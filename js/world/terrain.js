@@ -44,8 +44,9 @@ const world = {};
 
     const soil = M(0xb07d55, { flatShading: true });
     world.land.forEach((p) => prism(p, 0, [m.grass, soil]));
-    const waterTop = M(0x4fb0bd, { roughness: 0.45 }), waterSide = M(0x3f8f9b);
+    const waterTop = bahanAir.mat, waterSide = M(0x2d7f9d, { roughness: 0.6 });
     water.forEach((w) => prism(w.poly, w.y, [waterTop, waterSide]));
+    world.air = water; // dipakai core/tabrakan.js untuk berenang
 
     // pintu air kecil di ujung timur alur utara pulau: air hulu turun ke hilir
     (function pintuKecil(a, b) {
@@ -75,6 +76,45 @@ const world = {};
         o.receiveShadow = true;
         add(o);
     });
+
+    // masker jarak ke tepi untuk shader air: 0 = air terbuka, naik sampai 1 di garis tepi
+    (function masker() {
+        const lebar = B.x1 - B.x0, tinggi = B.z1 - B.z0, Wm = 1024, Hm = Math.round((Wm * tinggi) / lebar);
+        const elips = ([x, z, rx, rz], k) => Array.from({ length: 28 }, (_, i) => {
+            const a = (i / 28) * Math.PI * 2;
+            return [x + Math.cos(a) * rx * k, z + Math.sin(a) * rz * k];
+        });
+        const tex = canvasTex(Wm, Hm, (g) => {
+            const jalur = (poly) => {
+                g.beginPath();
+                poly.forEach(([x, z], i) => g[i ? "lineTo" : "moveTo"](((x - B.x0) / lebar) * Wm, (1 - (z - B.z0) / tinggi) * Hm));
+                g.closePath();
+            };
+            // tepi landai: garis putih tipis bertumpuk, makin dekat ke tepi makin terang
+            const landai = (polys, maks) => {
+                g.lineJoin = "round";
+                g.strokeStyle = "rgba(255,255,255,0.12)";
+                for (let w = maks; w >= 2; w -= 2) {
+                    g.lineWidth = w;
+                    polys.forEach((p) => { jalur(p); g.stroke(); });
+                }
+            };
+            const darat = [...world.land, ...CONFIG.gosongPasir.map((p) => elips(p, 1.1))];
+            g.fillStyle = "#000";
+            g.fillRect(0, 0, Wm, Hm);
+            landai(darat, 24);
+            g.fillStyle = "#fff";
+            darat.forEach((p) => { jalur(p); g.fill(); });
+            // danau di pulau
+            const danau = elips([CONFIG.danau.x, CONFIG.danau.z, CONFIG.danau.rx, CONFIG.danau.rz], 1);
+            g.fillStyle = "#000";
+            jalur(danau);
+            g.fill();
+            landai([danau], 10);
+        });
+        tex.wrapS = tex.wrapT = T.ClampToEdgeWrapping;
+        bahanAir.setMasker(tex, [B.x0, B.z0, lebar, tinggi]);
+    })();
 
     // alas kayu + papan nama
     const w = B.x1 - B.x0, d = B.z1 - B.z0, cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2;

@@ -1,10 +1,14 @@
-/* Label lokasi yang mengikuti kamera. */
+/* Label lokasi yang mengikuti kamera. Tiap label adalah tombol yang membuka kartu info. */
 const labels = (function () {
     const root = document.getElementById('labels'), btn = document.getElementById('lab'), v = new T.Vector3();
-    const els = CONFIG.labels.map(([text]) => {
-        const d = document.createElement('div');
-        d.textContent = text;
-        return root.appendChild(d);
+    const daftar = CONFIG.landmark.filter((l) => l.label).map((l) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = l.nama;
+        b.setAttribute('aria-label', 'Info: ' + l.nama);
+        b.addEventListener('click', () => info.buka(l.id));
+        root.appendChild(b);
+        return { l, b };
     });
     let show = true;
     btn.onclick = () => {
@@ -13,15 +17,17 @@ const labels = (function () {
         root.style.display = show ? '' : 'none';
     };
     return {
+        aktif(id) {
+            daftar.forEach(({ l, b }) => b.classList.toggle('aktif', l.id === id));
+        },
         update() {
             if (!show) return;
             const w = app.clientWidth, h = app.clientHeight;
-            CONFIG.labels.forEach(([, x, y, z], i) => {
-                v.set(x, y, z).project(cam);
-                const d = els[i];
-                d.style.display = v.z > 1 ? 'none' : '';
-                d.style.left = (v.x * 0.5 + 0.5) * w + 'px';
-                d.style.top = (-v.y * 0.5 + 0.5) * h + 'px';
+            daftar.forEach(({ l, b }) => {
+                v.set(...l.label).project(cam);
+                b.style.display = v.z > 1 ? 'none' : '';
+                b.style.left = (v.x * 0.5 + 0.5) * w + 'px';
+                b.style.top = (-v.y * 0.5 + 0.5) * h + 'px';
             });
         },
     };

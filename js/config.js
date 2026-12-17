@@ -88,24 +88,94 @@ const CONFIG = {
         zona(570, 630, 100, 155), // masjid
     ],
 
+    /*
+     * Mode jelajah (arah dalam radian; 0 = utara, -π/2 = timur).
+     *   mulai         : titik mulai karakter [x, z] di halaman parkir dalam gerbang kantor
+     *   parkir        : motor dan mobil yang bisa dikendarai [x, z, arah]
+     *   dermaga       : dermaga kayu tempat perahu ditambatkan (x tengah, z pangkal-ujung di atas air, lebar)
+     *   tanpaPembatas : tepi sungai yang sudah berpagar sendiri [x0, x1, z0, z1], pagar pengaman tidak dipasang lagi
+     */
+    jelajah: {
+        mulai: [-33, 2.2], arah: -Math.PI / 2,
+        parkir: { motor: [-39.5, 3.2, -Math.PI / 2], mobil: [-46.5, 1.4, -Math.PI / 2] },
+        dermaga: { x: -8, z0: 20.4, z1: 30, lebar: 2.4 },
+        tanpaPembatas: [[-346, 66, 15, 27]],
+    },
+
     views: [
         { nama: 'Diorama', pos: [-370, 560, -740], target: [110, 0, 50] },
         { nama: 'Kantor', pos: [-95, 62, 72], target: [-5, 3, -10] },
         { nama: 'Bendung', pos: [-205, 78, -10], target: [-55, 2, 56] },
         { nama: 'Pintu Mlirip', pos: [470, 58, -60], target: [404, 2, 38] },
-        { nama: 'Mess & kolam', pos: [-90, 78, 72], target: [-135, 0, -16] },
-        { nama: 'Masjid', pos: [-48, 68, 112], target: [28, 6, 190] },
         { nama: 'Tepi air', pos: [200, 24, 50], target: [-10, 3, 20] },
         { nama: 'Atas', pos: [110, 1150, 20], target: [110, 0, 50] },
     ],
     pusat: { c1: [0, 3, -8], c2: [-55, 2, 54], c3: [...P(180, 300).slice(0, 1), 2, P(180, 300)[1]] },
 
-    labels: [
-        ['Kantor Sub Divisi Pengelolaan Air WS Brantas 3, Perum Jasa Tirta I', 0, 16, -5],
-        ['Bendung Lengkong Baru (Rolak Songo)', -54, 15, 58],
-        ['Pintu Air Mlirip', P(180, 300)[0], 14, P(180, 300)[1]],
-        ['Kali Brantas', P(380, 366)[0], 4, P(380, 366)[1]],
-        ['Kali Surabaya', P(223, 140)[0], 4, P(223, 140)[1]],
-        ['Kali Porong', P(930, 268)[0], 4, P(930, 268)[1]],
+    /*
+     * Landmark yang bisa diketuk. Kartu info memakai teks di sini.
+     *   label  : posisi label melayang [x, y, z] (null = tanpa label)
+     *   kotak  : area ketuk [x0, x1, z0, z1, tinggi] (null = hanya lewat label)
+     *   preset : nomor tombol sudut pandang yang sama (views), atau view sendiri
+     * Teks bertanda [lengkapi] perlu diisi dari data resmi Perum Jasa Tirta I.
+     */
+    landmark: [
+        {
+            id: "kantor", nama: "Kantor Sub Divisi Pengelolaan Air WS Brantas 3, Perum Jasa Tirta I",
+            label: [0, 16, -5], kotak: [-45, 35, -40, 18, 20], preset: 1,
+            ringkas: "Kantor unit Perum Jasa Tirta I yang mengelola sumber daya air di bagian Wilayah Sungai Brantas sekitar Mojokerto.",
+            fakta: [
+                "Perum Jasa Tirta I adalah BUMN pengelola sumber daya air di Wilayah Sungai Brantas dan beberapa wilayah sungai lain.",
+                "Unit ini mengoperasikan dan memelihara bendung serta pintu air di wilayah kerjanya, termasuk memantau muka air dan debit.",
+                "Wilayah kerja: [lengkapi]",
+            ],
+        },
+        {
+            id: "bendung", nama: "Bendung Lengkong Baru (Rolak Songo)",
+            label: [-54, 15, 58], kotak: [-66, -44, 15, 89, 14], preset: 2,
+            ringkas: "Bendung gerak di Kali Brantas yang mengatur pembagian aliran ke Kali Surabaya dan Kali Porong.",
+            fakta: [
+                "Pintu-pintunya menjaga tinggi muka air di hulu, sehingga air bisa dialirkan ke Kali Surabaya melalui Pintu Air Mlirip.",
+                "Saat banjir, pintu dibuka agar air banjir dilewatkan ke Kali Porong.",
+                "Mulai beroperasi: [lengkapi] · Jumlah pintu: [lengkapi]",
+            ],
+        },
+        {
+            id: "mlirip", nama: "Pintu Air Mlirip",
+            label: [P(180, 300)[0], 14, P(180, 300)[1]], kotak: [...zona(145, 215, 280, 335), 12], preset: 3,
+            ringkas: "Pintu air di pangkal Kali Surabaya yang mengatur debit dari Kali Brantas.",
+            fakta: [
+                "Air yang lewat pintu ini mengalir ke utara melalui Kali Surabaya.",
+                "Kali Surabaya adalah sumber utama air baku PDAM Kota Surabaya.",
+                "Jumlah pintu: [lengkapi] · Debit rencana: [lengkapi]",
+            ],
+        },
+        {
+            id: "brantas", nama: "Kali Brantas",
+            label: [P(380, 366)[0], 4, P(380, 366)[1]], kotak: null,
+            view: { pos: [300, 120, -170], target: [220, 0, 0] },
+            ringkas: "Sungai terpanjang kedua di Pulau Jawa setelah Bengawan Solo, panjangnya sekitar 320 km.",
+            fakta: [
+                "Berhulu di Sumber Brantas, Kota Batu, lalu melingkar melewati Malang, Blitar, Kediri, Jombang, dan Mojokerto.",
+                "Di sekitar Mojokerto alirannya dibagi ke Kali Surabaya dan Kali Porong.",
+            ],
+        },
+        {
+            id: "surabaya", nama: "Kali Surabaya",
+            label: [P(223, 140)[0], 4, P(223, 140)[1]], kotak: null,
+            view: { pos: [440, 110, 40], target: [365, 0, 170] },
+            ringkas: "Cabang Kali Brantas yang mengalir dari Pintu Air Mlirip ke Kota Surabaya.",
+            fakta: [
+                "Menjadi sumber utama air baku PDAM Kota Surabaya.",
+                "Di Surabaya alirannya bercabang menjadi Kali Mas dan Kali Wonokromo.",
+            ],
+        },
+        {
+            id: "porong", nama: "Kali Porong",
+            label: [P(930, 268)[0], 4, P(930, 268)[1]], kotak: null,
+            view: { pos: [-200, 110, -80], target: [-260, 0, 60] },
+            ringkas: "Cabang Kali Brantas yang mengalir ke timur dan bermuara di Selat Madura.",
+            fakta: ["Menjadi jalur utama untuk membuang air banjir Kali Brantas ke laut."],
+        },
     ],
 };

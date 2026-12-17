@@ -1,7 +1,7 @@
 /* Gabungkan mesh statis per material dan per petak agar draw call sedikit.
  * Dijalankan sebelum air dan kendaraan dibuat, jadi objek bergerak tidak ikut tergabung. */
 (function mergeStatic() {
-    const PETAK = 220, same = {}, groups = {}, keep = new Set(glowMats), c = new T.Vector3();
+    const PETAK = 220, same = {}, groups = {}, keep = new Set([...glowMats, ...bahanKhusus]), c = new T.Vector3();
     const canon = (mt) => {
         if (!mt.isMeshStandardMaterial || mt.map || mt.emissiveMap || keep.has(mt)) return mt;
         const k = [mt.color.getHex(), mt.emissive.getHex(), mt.roughness, mt.metalness, mt.flatShading, mt.side].join();

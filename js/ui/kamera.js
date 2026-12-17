@@ -35,6 +35,18 @@ const kamera = (function () {
     };
     const B = CONFIG.bounds, clamped = new T.Vector3();
     return {
+        /* true selama mode jelajah: target boleh turun di bawah 0 (berenang) dan tidak dijepit */
+        bebas: false,
+        /* Terbang ke preset nomor i (sama seperti menekan tombolnya) */
+        preset(i) {
+            goal = viewPosition(i);
+            mark(null);
+        },
+        /* Terbang ke posisi kamera p dan titik bidik t (array [x, y, z]) */
+        terbang(p, t) {
+            goal = { p: new T.Vector3(...p), t: new T.Vector3(...t) };
+            mark(null);
+        },
         start() {
             const v = viewPosition(0);
             cam.position.copy(v.p);
@@ -56,6 +68,7 @@ const kamera = (function () {
             ctl.update();
             ctl.autoRotate = ar;
             const t = ctl.target;
+            if (this.bebas) return;
             clamped.set(Math.min(B.x1, Math.max(B.x0, t.x)), Math.min(40, Math.max(0, t.y)), Math.min(B.z1, Math.max(B.z0, t.z)));
             if (!clamped.equals(t)) {
                 cam.position.add(clamped.clone().sub(t));

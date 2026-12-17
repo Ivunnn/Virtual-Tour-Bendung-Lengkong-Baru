@@ -33,8 +33,12 @@ Object.assign(ctl, { enableDamping: true, maxPolarAngle: Math.PI * 0.48, minDist
 ctl.target.set(...CONFIG.views[0].target);
 ctl.listenToKeyEvents(window);
 
-const hemi = new T.HemisphereLight(0xffffff, 0x8a9a6a, 0.68);
-const sun = new T.DirectionalLight(0xfff0d6, 0.72);
+// Cahaya siang. Nilai malam dan transisinya diatur di ui/tema.js.
+const hemi = new T.HemisphereLight(0xd4e8ff, 0x86956a, 0.66);
+const sun = new T.DirectionalLight(0xffecd2, 0.8);
+// cahaya isi dari arah berlawanan: sisi bayangan tidak terlalu gelap dan bentuk lebih terbaca
+const isi = new T.DirectionalLight(0xb9d3ff, 0.16);
+isi.position.set(420, 260, 380);
 sun.position.set(-222, 520, -276);
 sun.target.position.set(108, 0, 49);
 sun.castShadow = true;
@@ -43,4 +47,4 @@ sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.6;
 Object.assign(sun.shadow.camera, { left: -540, right: 540, top: 450, bottom: -450, near: 100, far: 1400 });
 sun.shadow.camera.updateProjectionMatrix();
-scene.add(hemi, sun, sun.target);
+scene.add(hemi, sun, sun.target, isi);

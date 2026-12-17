@@ -3,9 +3,15 @@ group(() => {
 const self = host;
 // ----- halaman depan: pagar, railing, lampu, silinder biru
 // pagar
-[[-345, -196], [-192, -178], [-174, -160], [-156, -142], [-138, -124], [-120, -60]].forEach(s => fence(7.5, 1.3, true, 3, s[0], s[1])); fence(7.5, 1.3, true, 3, -54, 87); fence(16, 1.5, false, 3, -345, -60.8); fence(16, 1.5, false, 3, -49, 65);
-for (let x = -345; x <= 65; x += 2.5) { if (x > -61.5 && x < -48) continue; box(.15, 1.1, .15, m.bluer, x, 0, 20.8) }
-[1.0, .55].forEach(yy => { box(284.4, .08, .08, m.yellow, -202.8, yy, 20.8); box(114, .08, .08, m.yellow, 8, yy, 20.8) });
+[[-345, -196], [-192, -178], [-174, -160], [-156, -142], [-138, -124], [-120, -60]].forEach(s => fence(7.5, 1.3, true, 3, s[0], s[1])); fence(7.5, 1.3, true, 3, -54, 87); fence(16, 1.5, false, 3, -345, -60.8); 
+// celah pagar dan railing untuk jalan setapak ke dermaga (CONFIG.jelajah.dermaga)
+const DM = CONFIG.jelajah.dermaga;
+fence(16, 1.5, false, 3, -49, DM.x - 2.5); fence(16, 1.5, false, 3, DM.x + 2.5, 65);
+for (let x = -345; x <= 65; x += 2.5) { if ((x > -61.5 && x < -48) || Math.abs(x - DM.x) < DM.lebar / 2 + 0.2) continue; box(.15, 1.1, .15, m.bluer, x, 0, 20.8) }
+[1.0, .55].forEach(yy => {
+    box(284.4, .08, .08, m.yellow, -202.8, yy, 20.8);
+    [[-49, DM.x - DM.lebar / 2 - 0.2], [DM.x + DM.lebar / 2 + 0.2, 65]].forEach(([a, b]) => box(b - a, .08, .08, m.yellow, (a + b) / 2, yy, 20.8));
+});
 plane(26, 20, M(0x8a6b4a), 31, .02, -8, -Math.PI / 2);
 lamp(-24, 7.9); lamp(16, 7.9);
 // struktur silinder biru
@@ -118,16 +124,19 @@ box(2.9, .12, 16.2, blueW, -7.45, 3.05, -24); box(.18, .42, 16.4, m.blue, -8.9, 
 box(.5, .7, .95, M(0xe8ecef), -6.35, 2.1, -16.9); box(.03, .5, .7, M(0x333333), -6.62, 2.2, -16.9);
 // motor parkir
 function moto(x, z, ry, col) {
-    const g = new T.Group(), dk = M(0x1d2024), mk = (w, h, d, mt, px, py, pz) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), mt); b.position.set(px, py, pz); b.castShadow = true; g.add(b) };
-    mk(1.0, .28, .3, dk, 0, .5, 0); mk(.45, .2, .28, M(0x141414), -.12, .75, 0); mk(.5, .26, .3, M(col), .22, .72, 0); mk(.08, .7, .08, dk, .66, .45, 0); mk(.08, .08, .6, dk, .66, .9, 0);
-    [-.55, .6].forEach(px => { const w = new T.Mesh(new T.CylinderGeometry(.27, .27, .12, 14), dk); w.rotation.x = Math.PI / 2; w.position.set(px, .27, 0); w.castShadow = true; g.add(w) });
-    g.position.set(x, .06, z); g.rotation.y = ry; host.add(g)
+    const v = modelKendaraan.buatMotor(col, true);
+    v.position.set(x, .06, z); v.rotation.set(.1, ry, 0); // bersandar pada standar samping
+    host.add(v);
 }
 moto(-7.6, -29.4, 1.25, 0xc02a2a); moto(-7.4, -28.3, 1.4, 0x222a33); moto(-7.5, -21.0, 1.3, 0x2a4ac8); moto(-7.6, -18.0, 1.2, 0xe0a020);
 // kabin putih beratap menjorok + carport selatan + mobil
 box(3.4, 2.8, 3.6, m.white, -6.9, 0, -34.2); box(4.2, .3, 4.4, m.white, -6.9, 2.8, -34.2); box(.1, 1.9, 2.0, M(0xcfd4d9), -8.65, .1, -34.2);
 box(7, .12, 6, dkroof, -13.5, 2.9, -36);[[-16.8, -33.2], [-10.2, -33.2], [-16.8, -38.8], [-10.2, -38.8]].forEach(p => box(.18, 2.9, .18, m.blue, p[0], 0, p[1]));
-function car(x, z, col) { const g = new T.Group();[[1.8, .7, 4.2, col, 0, .55, 0], [1.55, .55, 2.2, 0x22303c, 0, 1.2, -.1]].forEach(p => { const b = new T.Mesh(new T.BoxGeometry(p[0], p[1], p[2]), M(p[3])); b.position.set(p[4], p[5], p[6]); b.castShadow = true; g.add(b) });[[-.85, 1.4], [.85, 1.4], [-.85, -1.4], [.85, -1.4]].forEach(p => { const w = new T.Mesh(new T.CylinderGeometry(.33, .33, .22, 12), M(0x111111)); w.rotation.z = Math.PI / 2; w.position.set(p[0], .33, p[1]); g.add(w) }); g.position.set(x, 0, z); host.add(g) }
+function car(x, z, col) {
+    const v = modelKendaraan.buatMobil(x % 2 ? 'mpv' : 'hatchback', col, true);
+    v.position.set(x, 0, z); v.rotation.y = Math.PI / 2;
+    host.add(v);
+}
 car(-12.5, -36, 0x1c1f24); car(-15.2, -36, 0x2b2f35);
 
 // ===== penyambung: gedung utama + selasar + bangunan belakang jadi satu massa putih =====

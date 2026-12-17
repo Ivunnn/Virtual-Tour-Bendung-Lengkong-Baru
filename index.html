@@ -143,7 +143,14 @@
             Jawa Timur, bersama kantor Sub Divisi Pengelolaan Air Wilayah Sungai Brantas 3 (BR3) Perum Jasa Tirta I.
             Putar, geser, dan perbesar model untuk melihat gedung kantor, gerbang, jalan masuk, menara, tanggul, pintu
             air, dan badan sungai dari berbagai sudut.</p>
-        <p>Tersedia pilihan sudut pandang (diorama, kantor, bendung, Pintu Air Mlirip, mess dan kolam, masjid, tepi air, dan atas), mode malam, label lokasi, putar otomatis, serta mode layar penuh. Model low-poly dibuat manual dari
+        <p>Tersedia pilihan sudut pandang (diorama, kantor, bendung, Pintu Air Mlirip, tepi air, dan
+            atas), mode malam, label lokasi, putar otomatis, serta mode layar penuh. Bangunan dan label bisa diketuk
+            untuk membuka kartu info tentang kantor, bendung, Pintu Air Mlirip, dan sungai-sungai di
+            sekitarnya. Mode Jelajah menurunkan pengunjung ke dalam model sebagai karakter yang bisa dipilih
+            tampilannya, lalu berjalan, berlari, dan melompat dengan keyboard atau joystick layar sentuh. Di desktop kursor
+            dikunci sehingga gerakan mouse memutar kamera. Motor dan mobil di halaman kantor serta perahu di dermaga
+            bisa dikendarai; tepi sungai dipagari sehingga sungai hanya bisa dijelajahi dengan perahu.
+            Model low-poly dibuat manual dari
             foto drone, video, miniatur, dan citra referensi, sehingga proporsi dan posisi bersifat perkiraan, bukan
             hasil pemindaian.</p>
         <noscript>
@@ -156,13 +163,24 @@
             <h1>Virtual Tour Bendung Lengkong Baru</h1>
             <button class="card-toggle" id="cardToggle" aria-expanded="false" aria-label="Info model">i</button>
         </div>
+        <button type="button" class="jelajah-btn jelajah-utama">&#9654; Jelajah sebagai karakter</button>
         <p>Kantor Sub Divisi Pengelolaan Air WS Brantas 3, Perum Jasa Tirta I, Mojokerto. Model 3D interaktif. Seret
             untuk memutar, scroll atau cubit untuk zoom, geser dua jari untuk menggeser. Tombol Geser mengubah seret
-            satu jari/kiri menjadi menggeser peta (panah keyboard juga bisa).</p>
+            satu jari/kiri menjadi menggeser peta (panah keyboard juga bisa). Ketuk bangunan atau label untuk melihat
+            info.</p>
         <p>Model low-poly yang dibangun manual dari foto drone, video, miniatur, dan citra referensi. Proporsi dan
             posisi bersifat perkiraan, bukan hasil pemindaian.</p>
     </div>
-    <div class="note">Model low-poly yang dibangun manual dari foto drone, video, miniatur, dan citra referensi. Proporsi
+    <aside class="info" id="info" role="dialog" aria-labelledby="infoJudul" hidden>
+        <div class="info-h">
+            <h2 id="infoJudul"></h2>
+            <button type="button" class="info-tutup" id="infoTutup" aria-label="Tutup info">&#10005;</button>
+        </div>
+        <p id="infoRingkas"></p>
+        <ul id="infoFakta"></ul>
+    </aside>
+    <div class="note">Model low-poly yang dibangun manual dari foto drone, video, miniatur, dan citra referensi.
+        Proporsi
         dan posisi bersifat perkiraan, bukan hasil pemindaian.</div>
     <div class="compass" role="img" aria-label="Kompas: utara mengarah ke sungai"><svg viewBox="-40 -40 80 80"
             width="84" height="84">
@@ -185,7 +203,9 @@
             <section class="group">
                 <h2>Sudut pandang</h2>
                 <div class="row">
-                    <button data-v="0">Diorama</button><button data-v="1">Kantor</button><button data-v="2">Bendung</button><button data-v="3">Pintu Mlirip</button><button data-v="4">Mess &amp; kolam</button><button data-v="5">Masjid</button><button data-v="6">Tepi air</button><button data-v="7">Atas</button>
+                    <button data-v="0">Diorama</button><button data-v="1">Kantor</button><button
+                        data-v="2">Bendung</button><button data-v="3">Pintu Mlirip</button><button data-v="4">Tepi air</button><button
+                        data-v="5">Atas</button>
                 </div>
             </section>
             <section class="group">
@@ -198,11 +218,50 @@
                 <h2>Mode</h2>
                 <div class="row">
                     <button id="pan">Geser</button><button id="rot">Putar otomatis</button><button id="lab"
-                        class="on">Label</button><button id="night">Malam</button><button id="tilt">Tilt-shift</button>
+                        class="on">Label</button><button id="night">Malam</button><button id="tilt">Tilt-shift</button><button type="button"
+                        class="jelajah-btn">Jelajah</button>
                 </div>
             </section>
         </div>
     </nav>
+    <div class="hud" id="hud" hidden>
+        <div class="hud-bar" role="toolbar" aria-label="Kontrol jelajah">
+            <button type="button" id="keluarBtn">&#10005; Keluar</button><button type="button"
+                id="karakterBtn">Karakter</button><button type="button" id="hudMalam">Malam</button><button
+                type="button" id="hudLabel">Label</button>
+        </div>
+        <p class="hud-petunjuk" id="hudPetunjuk" hidden></p>
+        <button type="button" class="hud-info" id="hudInfo" hidden></button>
+        <button type="button" class="hud-aksi" id="hudAksi" hidden></button>
+        <p class="hud-kec" id="hudKec" aria-live="off" hidden></p>
+        <p class="hud-pesan" id="hudPesan" role="status" hidden></p>
+        <button type="button" class="hud-jeda" id="hudJeda" hidden>Klik untuk mengunci kursor<span>Gerakkan mouse untuk memutar kamera · Esc memunculkan kursor lagi</span></button>
+        <div class="stik" id="stik" aria-hidden="true">
+            <div class="stik-kenop" id="stikKenop"></div>
+        </div>
+        <button type="button" class="hud-lari" id="lariBtn" aria-pressed="false">Lari</button>
+        <button type="button" class="hud-lompat" id="lompatBtn">Lompat</button>
+    </div>
+    <div class="pilih" id="pilih" role="dialog" aria-labelledby="pilihJudul" hidden>
+        <h2 id="pilihJudul">Pilih karakter</h2>
+        <div class="pilih-grup">
+            <h3>Kulit</h3>
+            <div class="pilih-baris" data-jenis="kulit" data-nama="Warna kulit"></div>
+        </div>
+        <div class="pilih-grup">
+            <h3>Baju</h3>
+            <div class="pilih-baris" data-jenis="baju" data-nama="Warna baju"></div>
+        </div>
+        <div class="pilih-grup">
+            <h3>Celana</h3>
+            <div class="pilih-baris" data-jenis="celana" data-nama="Warna celana"></div>
+        </div>
+        <div class="pilih-grup">
+            <h3>Penutup kepala</h3>
+            <div class="pilih-baris teks" data-jenis="topi" data-nama="Penutup kepala"></div>
+        </div>
+        <button type="button" class="pilih-mulai" id="pilihMulai">Mulai jelajah</button>
+    </div>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"
         integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu"
         crossorigin="anonymous"></script>
@@ -213,6 +272,9 @@
     <script src="js/core/engine.js"></script>
     <script src="js/core/geo.js"></script>
     <script src="js/core/kit.js"></script>
+    <script src="js/world/model-orang.js"></script>
+    <script src="js/world/model-kendaraan.js"></script>
+    <script src="js/world/bahan-air.js"></script>
     <script src="js/world/terrain.js"></script>
     <script src="js/world/jalan.js"></script>
     <script src="js/world/kota.js"></script>
@@ -220,13 +282,22 @@
     <script src="js/landmark/bendung.js"></script>
     <script src="js/landmark/pintu-mlirip.js"></script>
     <script src="js/landmark/mess.js"></script>
+    <script src="js/world/dermaga.js"></script>
+    <script src="js/core/tabrakan.js"></script>
     <script src="js/core/optimasi.js"></script>
+    <script src="js/world/pembatas.js"></script>
+    <script src="js/world/langit.js"></script>
     <script src="js/world/air.js"></script>
     <script src="js/world/lalu-lintas.js"></script>
     <script src="js/ui/label.js"></script>
     <script src="js/ui/kamera.js"></script>
+    <script src="js/ui/info.js"></script>
     <script src="js/ui/tema.js"></script>
     <script src="js/ui/antarmuka.js"></script>
+    <script src="js/jelajah/karakter.js"></script>
+    <script src="js/jelajah/kontrol.js"></script>
+    <script src="js/jelajah/kendaraan.js"></script>
+    <script src="js/jelajah/mode.js"></script>
     <script src="js/core/loop.js"></script>
 </body>
 

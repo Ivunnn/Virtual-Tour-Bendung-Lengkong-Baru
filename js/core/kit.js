@@ -18,9 +18,37 @@ function glow(mat, night = 0xffd488) {
 }
 const nightOnly = []; // objek yang hanya tampil saat malam
 
+/* Bahan dengan shader tambahan. core/optimasi.js tidak boleh menggantinya dengan bahan lain. */
+const bahanKhusus = [];
+const GLSL_NOISE = `
+float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float vnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x), u.y);
+}`;
+/* Tambahkan varying vPosDunia (posisi dunia) dan fungsi noise ke shader bawaan */
+function denganPosDunia(sh) {
+    sh.vertexShader = sh.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vPosDunia;")
+        .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvPosDunia = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosDunia;\n" + GLSL_NOISE);
+}
+/* Belang halus menurut posisi dunia, supaya bidang luas seperti rumput tidak tampak datar. */
+function belang(mat, kuat = 0.12, skala = 0.018) {
+    mat.onBeforeCompile = (sh) => {
+        denganPosDunia(sh);
+        sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+            float bl = vnoise(vPosDunia.xz * ${skala.toFixed(4)}) * 0.65 + vnoise(vPosDunia.xz * ${(skala * 4.3).toFixed(4)}) * 0.35;
+            diffuseColor.rgb *= ${(1 - kuat).toFixed(3)} + ${(2 * kuat).toFixed(3)} * bl;`);
+    };
+    mat.customProgramCacheKey = () => "belang" + kuat + "/" + skala;
+    bahanKhusus.push(mat);
+    return mat;
+}
+
 const m = {
     white: glow(M(0xfffaf0, { emissive: 0x2a2a28 }), 0x0c0e12), blue: M(0x2450c4), terra: M(0xc7775a), orange: M(0xe08a54),
-    roof: M(0x44484f), road: M(0x6e7480), cream: M(0xf0e8bf), grass: M(0x8fbe58), conc: M(0xb4b9bd),
+    roof: M(0x44484f), road: M(0x6e7480), cream: M(0xf0e8bf), grass: belang(M(0x8fbe58), 0.1, 0.018), conc: M(0xb4b9bd),
     yellow: M(0xf0cf3c), tank: M(0xe6c65a), bluer: M(0x3566d6),
 };
 const lampM = glow(M(0xf5f0c0, { emissive: 0x000000 }), 0xffe9a8);
@@ -75,8 +103,8 @@ function shp(pts) {
 /* Cahaya lampu malam: sprite aditif, jauh lebih ringan daripada PointLight */
 const haloTex = canvasTex(128, 128, (g) => {
     const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gr.addColorStop(0, 'rgba(255,232,165,.9)');
-    gr.addColorStop(0.5, 'rgba(255,214,130,.3)');
+    gr.addColorStop(0, 'rgba(255,232,165,.7)');
+    gr.addColorStop(0.5, 'rgba(255,214,130,.2)');
     gr.addColorStop(1, 'rgba(255,200,110,0)');
     g.fillStyle = gr;
     g.fillRect(0, 0, 128, 128);
