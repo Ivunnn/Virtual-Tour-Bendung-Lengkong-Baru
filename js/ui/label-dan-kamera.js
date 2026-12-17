@@ -1,5 +1,5 @@
 // label
-const L = [['Gedung Kantor Jasa Tirta 1 Sub Divisi PSDA WS BR3 Mojokerto', 0, 8.6, -4], ['Gerbang', -57, 8.5, 5], ['Pintu ke gedung utama', -10.1, 3.1, -10.55], ['Bendung Lengkong Baru (Rolak Songo)', -57, 7.6, 54], ['Laboratorium Lingkungan', 7.75, 4.8, -20.5], ['Pertigaan: kiri (barat) Pintu Air Mlirip', -57, 6.2, 114], ['Pintu Air Mlirip (Kali Surabaya)', 152, 8.4, 125], ['Jembatan Mlirip', 152, 2.8, 134]];
+const L = [['Kantor Sub Divisi Pengelolaan Air WS Brantas 3, Perum Jasa Tirta I', 0, 8.6, -4], ['Gerbang', -57, 8.5, 5], ['Pintu ke gedung utama', -10.1, 3.1, -10.55], ['Bendung Lengkong Baru (Rolak Songo)', -57, 7.6, 54], ['Laboratorium Lingkungan', 7.75, 4.8, -20.5], ['Pertigaan: kiri (barat) Pintu Air Mlirip', -57, 6.2, 114], ['Pintu Air Mlirip (Kali Surabaya)', 152, 8.4, 125], ['Jembatan Mlirip', 152, 2.8, 134]];
 const lb = document.getElementById('labels'); L.forEach(l => { const d = document.createElement('div'); d.textContent = l[0]; lb.appendChild(d) });
 let showL = true;
 document.getElementById('lab').onclick = e => { showL = !showL; e.target.classList.toggle('on', showL); lb.style.display = showL ? '' : 'none' };
