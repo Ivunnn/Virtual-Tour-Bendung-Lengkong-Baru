@@ -454,3 +454,66 @@ body.failed #labels {
     min-height: 44px;
     padding: 8px 18px
 }
+
+/* ===== tema diorama ===== */
+:root,
+:root[data-theme="dark"],
+:root:not([data-theme="light"]) {
+    --panel: rgba(18, 21, 15, .86);
+    --ink: #f1f3ea;
+    --mute: #a6ab9b;
+    --accent: #c8f04a;
+    --line: rgba(241, 243, 234, .16);
+    --shadow: 0 6px 24px rgba(0, 0, 0, .3);
+    color-scheme: dark
+}
+
+body {
+    background: radial-gradient(120% 90% at 50% 20%, #f7f1df 0%, #d9e4d2 55%, #b4c6bb 100%);
+    transition: background .4s
+}
+
+body.night {
+    background: radial-gradient(120% 90% at 50% 20%, #25304a 0%, #111827 55%, #090c12 100%)
+}
+
+button:hover,
+button.on {
+    background: var(--accent);
+    color: #12150f;
+    border-color: var(--accent)
+}
+
+#labels div {
+    background: var(--panel);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-bottom: 2px solid var(--accent)
+}
+
+/* buram di tepi atas dan bawah: kesan foto miniatur */
+#tiltshift {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    display: none;
+    -webkit-backdrop-filter: blur(2.5px);
+    backdrop-filter: blur(2.5px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, transparent 24%, transparent 76%, #000 100%);
+    mask-image: linear-gradient(to bottom, #000 0, transparent 24%, transparent 76%, #000 100%)
+}
+
+body.tiltshift:not(.failed) #tiltshift {
+    display: block
+}
+
+/* diorama jadi fokus: keterangan model cukup di kartu info */
+.note {
+    display: none
+}
+
+.card-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center
+}
