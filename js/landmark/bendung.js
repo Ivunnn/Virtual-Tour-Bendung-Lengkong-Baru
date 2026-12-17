@@ -1,3 +1,6 @@
+/* Bendung Lengkong Baru (Rolak Songo) */
+group(() => {
+const self = host;
 // ===== BENDUNG LENGKONG BARU: jalan ke utara dari depan gerbang, 9 menara pintu air =====
 const WX = -57, wConc = M(0xc9cdd0), wDark = M(0x6b6f73), wYel = M(0xe6b422), wTow = M(0x1f4fc4, { emissive: 0x0a1a40 }), wDeck = M(0x6f7379), wGlass = M(0x2a323b, { roughness: .2 });
 const TWX = -51.6, TR = 4.0, wAsph = m.road, wLine = M(0xf2f2f2, { emissive: 0x555555 });
@@ -5,8 +8,6 @@ box(7, .5, 72.5, wDeck, WX, -.45, 51.75);                // dek jalur kendaraan
 box(4.4, .5, 72.5, wDeck, TWX, -.45, 51.75);               // dek jalur menara (terpisah di sisi hulu)
 plane(7, 72.5, wAsph, WX, .056, 51.75, -Math.PI / 2);                // aspal jembatan
 // marka seragam jalan raya & jembatan: garis tepi + garis putus-putus tengah
-box(500, .02, .1, wLine, -95, .056, 8.8); box(284, .02, .1, wLine, -203, .056, 15.2); box(243, .02, .1, wLine, 68.5, .056, 15.2);
-for (let x = -345; x <= 190; x += 4) { if (x > -64 && x < -50) continue; box(1.8, .02, .12, wLine, x, .056, 12) }
 for (let z = 20; z < 87; z += 4) box(.12, .02, 1.8, wLine, WX, .056, z);
 [-3.3, 3.3].forEach(dx => box(.1, .02, 72.5, wLine, WX + dx, .056, 51.75));
 box(11, 2.7, 8.5, wConc, -55, -3, 25.25); box(11, 2.7, 8.5, wConc, -55, -3, 84.25); box(11, 2.7, 1.5, wConc, -55, -3, 79.4);
@@ -27,7 +28,7 @@ function weirTower(z, st) {
         for (let k = 0; k < N; k++) box(.9, .05, run, wTeal, cx, .05 + (k + 1) * rise - .05, z + s * (B - (k + .5) * run));
         const L = Math.hypot(N * run, H), ang = Math.atan2(H, N * run), zm = z + s * (B - N * run / 2), ym = .05 + H / 2;
         [cx - .45, cx + .45].forEach(xx => {
-            [[.3, -.15], [.05, 1.0], [.05, .5]].forEach(q => { const r = new T.Mesh(new T.BoxGeometry(q[0] > .1 ? .06 : .05, q[0], L), wTeal); r.position.set(xx, ym + q[1], zm); r.rotation.x = s * ang; scene.add(r) })
+            [[.3, -.15], [.05, 1.0], [.05, .5]].forEach(q => { const r = new T.Mesh(new T.BoxGeometry(q[0] > .1 ? .06 : .05, q[0], L), wTeal); r.position.set(xx, ym + q[1], zm); r.rotation.x = s * ang; host.add(r) })
         })
     }
 }
@@ -39,7 +40,7 @@ function weirLink(z) {
 }
 function wingWall(xmax, zTop, zBot) {
     const s = new T.Shape(); s.moveTo(zTop, .4); s.lineTo(zBot, -2.7); s.lineTo(zBot, -3.1); s.lineTo(zTop, -3.1);
-    const o = new T.Mesh(new T.ExtrudeGeometry(s, { depth: .35, bevelEnabled: false }), wConc); o.rotation.y = -Math.PI / 2; o.position.set(xmax, 0, 0); o.castShadow = o.receiveShadow = true; scene.add(o)
+    const o = new T.Mesh(new T.ExtrudeGeometry(s, { depth: .35, bevelEnabled: false }), wConc); o.rotation.y = -Math.PI / 2; o.position.set(xmax, 0, 0); o.castShadow = o.receiveShadow = true; host.add(o)
 }
 [-60.5, -49.05].forEach(xm => { wingWall(xm, 20.5, 28.7); wingWall(xm, 88.5, 80.3) });
 for (let i = 0; i < 9; i++) {
@@ -55,8 +56,10 @@ for (let i = 0; i < 9; i++) {
 { // pagar kawat pemisah antara jalur kendaraan dan jalur menara
     const ft2 = grid(); ft2.wrapS = ft2.wrapT = T.RepeatWrapping; ft2.repeat.set(71.5 / .8, 1.6 / .8);
     const fp = new T.Mesh(new T.PlaneGeometry(71.5, 1.6), new T.MeshBasicMaterial({ map: ft2, transparent: true, side: T.DoubleSide }));
-    fp.rotation.y = Math.PI / 2; fp.position.set(WX + 3.5, .85, 52.25); scene.add(fp);
+    fp.rotation.y = Math.PI / 2; fp.position.set(WX + 3.5, .85, 52.25); host.add(fp);
     for (let z = 16.5; z <= 88; z += 3) box(.12, 1.7, .12, wYel, WX + 3.5, .05, z); box(.1, .1, 71.5, wYel, WX + 3.5, 1.65, 52.25)
 }
-plane(560, Math.hypot(7, 3), emb.material, -140, -1.5, 84.5, -Math.PI / 2 - a); plane(36, Math.hypot(7, 3), emb.material, 182, -1.5, 84.5, -Math.PI / 2 - a);   // celah x 140..164 = muara saluran Kali Surabaya
-plane(560, 112, m.grass, -140, 0, 144, -Math.PI / 2); plane(36, 112, m.grass, 182, 0, 144, -Math.PI / 2);
+
+[26, 56, 84].forEach(z => { cyl(.07, 5.4, m.conc, -60.25, .05, z, 8); box(1.0, .08, .08, m.conc, -59.75, 5.4, z); box(.4, .08, .3, lampM, -59.3, 5.36, z); addPL(-59.3, 5.0, z, 24) });
+glow(wGlass);
+});

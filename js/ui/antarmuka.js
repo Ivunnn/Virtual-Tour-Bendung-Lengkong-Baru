@@ -1,3 +1,4 @@
+/* Menu di HP, kartu info, mode layar penuh, dan resize. */
 // ===== UI responsif (tablet & handphone) =====
 const mq = window.matchMedia('(max-width:640px),(max-height:480px)');
 const dock = document.getElementById('dock'), menuBtn = document.getElementById('menuBtn'), card = document.getElementById('card'), cardBtn = document.getElementById('cardToggle');
@@ -6,10 +7,10 @@ menuBtn.onclick = () => setMenu(!dock.classList.contains('open'));
 cardBtn.onclick = () => { const mn = card.classList.toggle('min'); cardBtn.setAttribute('aria-expanded', !mn) };
 document.querySelectorAll('[data-v],#c1,#c2,#c3').forEach(b => b.addEventListener('click', () => { if (mq.matches) setMenu(false) }));
 app.addEventListener('pointerdown', () => { if (mq.matches) setMenu(false) });
-function applyMQ() { setMenu(false); card.classList.toggle('min', mq.matches); cardBtn.setAttribute('aria-expanded', !mq.matches) }
+function applyMQ() { setMenu(false); card.classList.add('min'); cardBtn.setAttribute('aria-expanded', false) }
 applyMQ(); if (mq.addEventListener) mq.addEventListener('change', applyMQ); else mq.addListener(applyMQ);
 if (mq.matches && document.getElementById('lab').classList.contains('on')) document.getElementById('lab').click();
-['c1', 'c2', 'c3', 'pan', 'rot', 'lab', 'night'].forEach(id => { const b = document.getElementById(id); const sync = () => b.setAttribute('aria-pressed', b.classList.contains('on')); sync(); new MutationObserver(sync).observe(b, { attributes: true, attributeFilter: ['class'] }) });
+['c1', 'c2', 'c3', 'pan', 'rot', 'lab', 'night', 'tilt'].forEach(id => { const b = document.getElementById(id); const sync = () => b.setAttribute('aria-pressed', b.classList.contains('on')); sync(); new MutationObserver(sync).observe(b, { attributes: true, attributeFilter: ['class'] }) });
 // ===== Mode layar penuh: sembunyikan semua UI kecuali kompas & tombol ini =====
 const uiBtn = document.getElementById('uiBtn'), uiPath = document.getElementById('uiPath');
 function setImmersive(on, fs) {

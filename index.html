@@ -11,7 +11,7 @@
         content="virtual tour Bendung Lengkong Baru, Bendung Lengkong Mojokerto, Perum Jasa Tirta I Mojokerto, Sub Divisi Pengelolaan Air WS Brantas 3, Wilayah Sungai Brantas, model 3D kantor Jasa Tirta I, Sungai Brantas">
     <meta name="author" content="Perum Jasa Tirta I">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-    <meta name="theme-color" content="#1840b8">
+    <meta name="theme-color" content="#12150f">
     <meta name="application-name" content="Virtual Tour Bendung Lengkong Baru">
     <meta name="apple-mobile-web-app-title" content="Tour Lengkong">
     <meta name="geo.region" content="ID-JI">
@@ -126,6 +126,7 @@
     <div id="app" role="img"
         aria-label="Model 3D interaktif Bendung Lengkong Baru dan kantor Perum Jasa Tirta I Mojokerto. Seret untuk memutar.">
     </div>
+    <div id="tiltshift" aria-hidden="true"></div>
     <div id="labels"></div>
     <div id="fallback" role="alert" hidden>
         <img src="og-image.jpg" loading="lazy"
@@ -142,8 +143,7 @@
             Jawa Timur, bersama kantor Sub Divisi Pengelolaan Air Wilayah Sungai Brantas 3 (BR3) Perum Jasa Tirta I.
             Putar, geser, dan perbesar model untuk melihat gedung kantor, gerbang, jalan masuk, menara, tanggul, pintu
             air, dan badan sungai dari berbagai sudut.</p>
-        <p>Tersedia pilihan sudut pandang (drone, dari timur, atas, tepi air, sudut video, bendung, mess dan kolam, serta Pintu Air
-            Mlirip), mode malam, label lokasi, putar otomatis, serta mode layar penuh. Model low-poly dibuat manual dari
+        <p>Tersedia pilihan sudut pandang (diorama, kantor, bendung, Pintu Air Mlirip, mess dan kolam, masjid, tepi air, dan atas), mode malam, label lokasi, putar otomatis, serta mode layar penuh. Model low-poly dibuat manual dari
             foto drone, video, miniatur, dan citra referensi, sehingga proporsi dan posisi bersifat perkiraan, bukan
             hasil pemindaian.</p>
         <noscript>
@@ -185,10 +185,7 @@
             <section class="group">
                 <h2>Sudut pandang</h2>
                 <div class="row">
-                    <button data-v="0">Drone</button><button data-v="1">Dari timur</button><button
-                        data-v="2">Atas</button><button data-v="3">Tepi air</button><button data-v="4">Sudut
-                        video</button><button data-v="5">Bendung</button><button data-v="6">Mess &amp;
-                        kolam</button><button data-v="7">Pintu Mlirip</button>
+                    <button data-v="0">Diorama</button><button data-v="1">Kantor</button><button data-v="2">Bendung</button><button data-v="3">Pintu Mlirip</button><button data-v="4">Mess &amp; kolam</button><button data-v="5">Masjid</button><button data-v="6">Tepi air</button><button data-v="7">Atas</button>
                 </div>
             </section>
             <section class="group">
@@ -201,7 +198,7 @@
                 <h2>Mode</h2>
                 <div class="row">
                     <button id="pan">Geser</button><button id="rot">Putar otomatis</button><button id="lab"
-                        class="on">Label</button><button id="night">Malam</button>
+                        class="on">Label</button><button id="night">Malam</button><button id="tilt">Tilt-shift</button>
                 </div>
             </section>
         </div>
@@ -212,26 +209,25 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"
         integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf"
         crossorigin="anonymous"></script>
-    <script src="js/core/setup.js"></script>
-    <script src="js/scene/lingkungan.js"></script>
-    <script src="js/scene/kantor.js"></script>
-    <script src="js/scene/pohon.js"></script>
-    <script src="js/scene/halaman-kantor.js"></script>
-    <script src="js/scene/bendung.js"></script>
-    <script src="js/scene/pintu-air-mlirip.js"></script>
-    <script src="js/scene/jalan-utara.js"></script>
-    <script src="js/scene/lalu-lintas.js"></script>
-    <script src="js/scene/mess-dan-kolam.js"></script>
-    <script src="js/scene/air.js"></script>
-    <script src="js/core/animasi.js"></script>
-    <script src="js/scene/tulisan-3d.js"></script>
-    <script src="js/scene/penerangan.js"></script>
-    <script src="js/scene/pohon-rindang.js"></script>
-    <script src="js/ui/label-dan-kamera.js"></script>
-    <script src="js/ui/mode-malam.js"></script>
-    <script src="js/ui/antarmuka.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/core/engine.js"></script>
+    <script src="js/core/geo.js"></script>
+    <script src="js/core/kit.js"></script>
+    <script src="js/world/terrain.js"></script>
+    <script src="js/world/jalan.js"></script>
+    <script src="js/world/kota.js"></script>
+    <script src="js/landmark/kantor.js"></script>
+    <script src="js/landmark/bendung.js"></script>
+    <script src="js/landmark/pintu-mlirip.js"></script>
+    <script src="js/landmark/mess.js"></script>
     <script src="js/core/optimasi.js"></script>
-    <script src="js/core/render-loop.js"></script>
+    <script src="js/world/air.js"></script>
+    <script src="js/world/lalu-lintas.js"></script>
+    <script src="js/ui/label.js"></script>
+    <script src="js/ui/kamera.js"></script>
+    <script src="js/ui/tema.js"></script>
+    <script src="js/ui/antarmuka.js"></script>
+    <script src="js/core/loop.js"></script>
 </body>
 
 </html>
